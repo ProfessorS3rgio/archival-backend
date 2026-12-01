@@ -70,6 +70,7 @@ Route::middleware('auth')->group(function () {
     })->name('merge-pdfs');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/legislator-search', [DashboardController::class, 'legislatorSearch'])->name('dashboard.legislator-search');
     
     // Dashboard view routes (no edit button, back to home)
     Route::get('/dashboard/ordinances/{id}', [OrdinanceController::class, 'dashboardView'])->name('dashboard.ordinances.view');

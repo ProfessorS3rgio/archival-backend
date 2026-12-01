@@ -56,7 +56,7 @@
           </div>
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span class="text-gray-500 dark:text-gray-400">Tip: use a document number, title word, or author name.</span>
-            <span class="font-medium text-blue-600 dark:text-blue-400">{{ resultCount }} {{ resultCount === 1 ? 'match' : 'matches' }}</span>
+            <span class="font-medium text-blue-600 dark:text-blue-400" aria-live="polite">{{ loading ? 'Searching…' : `${resultCount} ${resultCount === 1 ? 'match' : 'matches'}` }}</span>
           </div>
         </div>
       </section>
@@ -112,6 +112,7 @@
           </div>
         </div>
 
+        <p v-if="error && displayedDocuments.length" role="alert" class="mt-4 text-sm text-red-600 dark:text-red-400">{{ error }}</p>
         <div v-if="displayedDocuments.length" class="divide-y divide-gray-100 dark:divide-gray-800">
           <a
             v-for="document in displayedDocuments"
@@ -132,6 +133,7 @@
                     <span v-if="document.activity_year"> · {{ document.activity_year }}</span>
                     <span v-if="document.author"> · {{ document.author }}</span>
                   </p>
+                  <p v-if="document.excerpt" class="mt-2 text-sm text-gray-600 dark:text-gray-300">{{ document.excerpt }}</p>
                 </div>
               </div>
               <span class="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-blue-600 transition group-hover:bg-blue-50 dark:text-blue-400 dark:group-hover:bg-blue-900/20">
@@ -144,8 +146,8 @@
             </div>
           </a>
         </div>
-        <div v-else class="py-12 text-center">
-          <p class="font-medium text-gray-700 dark:text-gray-200">No documents found</p>
+        <div v-else class="py-12 text-center" aria-live="polite">
+          <p class="font-medium text-gray-700 dark:text-gray-200">{{ error || (loading ? 'Searching…' : 'No documents found') }}</p>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Try a different title, keyword, or document type.</p>
         </div>
         <div v-if="resultCount" class="mt-5 flex items-center justify-between border-t border-gray-100 pt-4 text-sm dark:border-gray-800">
@@ -153,7 +155,7 @@
             Showing <span class="font-semibold text-gray-700 dark:text-gray-200">{{ displayedDocuments.length }}</span>
             of <span class="font-semibold text-gray-700 dark:text-gray-200">{{ resultCount }}</span> matching documents
           </p>
-          <button v-if="resultCount > displayLimit" type="button" @click="displayLimit += 30" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Show more</button>
+          <button v-if="resultCount > displayedDocuments.length" type="button" :disabled="loading" @click="loadMore" class="font-medium text-blue-600 hover:underline dark:text-blue-400 disabled:opacity-50">{{ loading ? 'Loading…' : 'Show more' }}</button>
         </div>
       </section>
 
@@ -170,36 +172,18 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import axios from 'axios'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { getDocumentActivityYear, getTypeLabel, getViewUrl, searchLegislatorDocuments } from '@/composables/useDocumentSearch'
+import { getTypeLabel, getViewUrl } from '@/composables/useDocumentSearch'
 import { useDashboard } from '@/composables/useDashboard'
 
-const props = defineProps({
-  allDocuments: {
-    type: Object,
-    default: () => ({})
-  },
-  availableYears: {
-    type: Array,
-    default: () => []
-  },
-  availableAuthors: {
-    type: Array,
-    default: () => []
-  }
-})
-
 const searchInput = ref(null)
-const {
-  searchQuery,
-  selectedType,
-  selectedYear,
-  selectedAuthor,
-  documentsSource,
-  getTypeIcon,
-  getTypeIconClass
-} = useDashboard(props)
+const searchQuery = ref('')
+const selectedType = ref('')
+const selectedYear = ref('')
+const selectedAuthor = ref('')
+const { getTypeIcon, getTypeIconClass } = useDashboard({ allDocuments: {} })
 
 const documentTypes = [
   { value: 'ordinance', label: 'Ordinances' },
@@ -215,66 +199,58 @@ const documentTypes = [
   { value: 'committee-report', label: 'Committee reports' }
 ]
 
-const displayLimit = ref(30)
-const resultCount = computed(() => filteredDocuments.value.length)
-const displayedDocuments = computed(() => filteredDocuments.value.slice(0, displayLimit.value))
+const displayedDocuments = ref([])
+const resultCount = ref(0)
+const page = ref(1)
+const loading = ref(false)
+const error = ref('')
+const facets = ref({ types: [], years: [], authors: [] })
 const hasFilters = computed(() => Boolean(searchQuery.value || selectedType.value || selectedYear.value || selectedAuthor.value))
+const availableYearsForFilter = computed(() => facets.value.years)
+const availableTypesForFilter = computed(() => documentTypes.filter(type => facets.value.types.includes(type.value)))
+const availableAuthorsForFilter = computed(() => facets.value.authors)
+let timer
+let controller
+let requestId = 0
 
-const allDocuments = computed(() => Object.values(documentsSource.value).flat())
-const searchedDocuments = computed(() => searchLegislatorDocuments(allDocuments.value, searchQuery.value))
-const filteredDocuments = computed(() => {
-  const documents = documentsForFilterOptions(null)
-  return documents.sort((a, b) => searchQuery.value.trim()
-    ? (b.searchScore - a.searchScore) || (new Date(b.created_at) - new Date(a.created_at))
-    : new Date(b.created_at) - new Date(a.created_at))
-})
-
-const documentsForFilterOptions = (excludedFilter) => {
-  let documents = [...searchedDocuments.value]
-  if (excludedFilter !== 'type' && selectedType.value) {
-    documents = documents.filter(document => document.type === selectedType.value)
+const fetchResults = async (nextPage = 1) => {
+  controller?.abort()
+  controller = new AbortController()
+  const id = ++requestId
+  loading.value = true
+  error.value = ''
+  try {
+    const response = await axios.get('/dashboard/legislator-search', {
+      params: { q: searchQuery.value || undefined, type: selectedType.value || undefined,
+        year: selectedYear.value || undefined, author: selectedAuthor.value || undefined, page: nextPage },
+      signal: controller.signal
+    })
+    if (id !== requestId) return
+    const result = response.data
+    displayedDocuments.value = nextPage === 1 ? result.data : [...displayedDocuments.value, ...result.data]
+    resultCount.value = result.total
+    facets.value = { types: result.types, years: result.years, authors: result.authors }
+    page.value = nextPage
+  } catch (exception) {
+    if (id !== requestId || axios.isCancel(exception)) return
+    error.value = 'Unable to search documents. Please try again.'
+  } finally {
+    if (id === requestId) loading.value = false
   }
-  if (excludedFilter !== 'year' && selectedYear.value) {
-    documents = documents.filter(document => getDocumentActivityYear(document) === Number(selectedYear.value))
-  }
-  if (excludedFilter !== 'author' && selectedAuthor.value) {
-    documents = documents.filter(document => hasAuthor(document, selectedAuthor.value))
-  }
-
-  return documents
 }
 
-const hasAuthor = (document, author) => {
-  if (!document.author) return false
-  return document.author
-    .split(';')
-    .map(value => value.trim().toLowerCase())
-    .includes(author.toLowerCase())
-}
-
-const availableYearsForFilter = computed(() => {
-  const years = documentsForFilterOptions('year')
-    .map(document => getDocumentActivityYear(document))
-    .filter(year => year !== null)
-
-  return [...new Set(years)].sort((a, b) => b - a)
+const loadMore = () => fetchResults(page.value + 1)
+watch([searchQuery, selectedType, selectedYear, selectedAuthor], () => {
+  clearTimeout(timer)
+  controller?.abort()
+  requestId++
+  displayedDocuments.value = []
+  resultCount.value = 0
+  loading.value = true
+  timer = setTimeout(() => fetchResults(), 300)
 })
-
-const availableTypesForFilter = computed(() => {
-  const types = new Set(documentsForFilterOptions('type').map(document => document.type))
-
-  return documentTypes.filter(type => types.has(type.value))
-})
-
-const availableAuthorsForFilter = computed(() => {
-  const authors = documentsForFilterOptions('author')
-    .flatMap(document => document.author ? document.author.split(';').map(value => value.trim()) : [])
-    .filter(Boolean)
-
-  return [...new Set(authors)].sort((a, b) => a.localeCompare(b))
-})
-
-watch([searchQuery, selectedType, selectedYear, selectedAuthor], () => { displayLimit.value = 30 })
+onMounted(() => fetchResults())
+onBeforeUnmount(() => { clearTimeout(timer); controller?.abort(); requestId++ })
 
 const clearSearch = () => {
   searchQuery.value = ''

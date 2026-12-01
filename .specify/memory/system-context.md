@@ -70,7 +70,7 @@ Stored document records can trigger `QueuePdfTextExtraction`, which dispatches `
 | Authorization and API client restrictions | `app/Http/Middleware`, `app/Support/StaffDocumentAccess.php`, `app/Providers/AppServiceProvider.php` |
 | Archive data model | `app/Models`, `database/migrations` |
 | Archive category navigation and forms | `resources/js/Components/AppSidebar.vue`, `routes/web.php`, `resources/js/Pages/Forms`, `resources/js/Pages/Show` |
-| Document Activity search | `app/Http/Controllers/DashboardController.php`, `resources/js/composables/useDocumentSearch.js`, `specs/003-document-activity-search/spec.md` |
+| Document Activity and Legislator Dashboard search | `app/Http/Controllers/DashboardController.php`, `app/Services/LegislatorDocumentSearch.php`, `resources/js/Pages/LegislatorDashboard.vue`, `resources/js/composables/useDocumentSearch.js`, `specs/003-document-activity-search/spec.md` |
 | External API contract | `API_INTEGRATION.md`, `API_DOCUMENTATION.md`, `app/Http/Controllers/Api` |
 | File storage and PDF processing | `app/Http/Controllers/FileController.php`, `app/Services`, `app/Jobs`, `app/Observers` |
 | Archive assistant | `docs/ARCHIVE_ASSISTANT.md`, `app/Services/ArchiveAssistant.php`, `app/Http/Controllers/Api/ArchiveChatController.php` |

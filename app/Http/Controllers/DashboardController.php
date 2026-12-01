@@ -26,6 +26,9 @@ class DashboardController extends Controller
     public function index()
     {
         $isLegislator = Auth::user()?->role === 'legislator';
+        if ($isLegislator) {
+            return Inertia::render('LegislatorDashboard');
+        }
         $ordinances = ($isLegislator ? Ordinance::with('files') : Ordinance::query())->get();
         $resolutions = ($isLegislator ? Resolution::with('files') : Resolution::query())->get();
         $draftOrdinances = ($isLegislator ? DraftOrdinance::with('files') : DraftOrdinance::query())->get();
@@ -196,6 +199,20 @@ class DashboardController extends Controller
             'availableYears' => $availableYears,
             'availableAuthors' => $this->getAvailableAuthors($ordinances, $resolutions, $draftOrdinances, $draftResolutions),
         ]);
+    }
+
+    public function legislatorSearch(Request $request, \App\Services\LegislatorDocumentSearch $search)
+    {
+        abort_unless($request->user()?->role === 'legislator', 403);
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:200',
+            'type' => 'nullable|string|max:50',
+            'year' => 'nullable|integer|min:1000|max:9999',
+            'author' => 'nullable|string|max:255',
+            'page' => 'nullable|integer|min:1|max:100000',
+        ]);
+
+        return response()->json($search->search($filters));
     }
 
     public function login(Request $request)
