@@ -81,6 +81,7 @@ class CommitteeReportController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'committee_report_no' => 'nullable|string|max:255',
             'subject' => 'required|string|max:255',
             'title' => 'required|string',
@@ -169,6 +170,7 @@ class CommitteeReportController extends Controller
         }
 
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'committee_report_no' => 'nullable|string|max:255',
             'subject' => 'required|string|max:255',
             'title' => 'required|string',

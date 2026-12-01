@@ -23,7 +23,12 @@ class CommitteeReport extends Model
         'file_url',
         'file_type',
         'file_size',
-        'extracted_text'
+        'extracted_text',
+        'is_visible',
+    ];
+
+    protected $casts = [
+        'is_visible' => 'boolean',
     ];
 
     public function addedBy(): BelongsTo

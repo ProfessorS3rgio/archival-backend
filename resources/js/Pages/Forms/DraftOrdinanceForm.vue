@@ -320,6 +320,7 @@
         </div>
 
         <!-- Submit Button -->
+        <DocumentVisibilityField v-model="form.is_visible" />
         <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200 dark:border-gray-700">
           <Link
             href="/draft-ordinances"
@@ -352,6 +353,7 @@ import { useUploadSubmission } from '@/composables/useUploadSubmission'
 import { ref, computed, onUnmounted } from 'vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { useForm, usePage } from '@inertiajs/vue3'
+import DocumentVisibilityField from '@/Components/DocumentVisibilityField.vue'
 import { Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import MergePdfButton from '@/Components/MergePdfButton.vue'
@@ -375,6 +377,7 @@ const form = useForm({
   session: props.draft?.session || '',
   title: props.draft?.title || '',
   subject: props.draft?.subject || '',
+  is_visible: props.draft?.is_visible ?? true,
   status: props.draft?.status || 'draft',
   added_by: props.draft?.added_by || '',
   files: [],
@@ -471,6 +474,7 @@ const submit = () => {
     formData.append('_method', 'PUT');
 
     // Submit using Axios directly
+    formData.set('is_visible', form.is_visible ? '1' : '0')
     submitUpload(`/draft-ordinances/${props.draft.ordinance_draft_id}`, formData)
       .then(response => {
         console.log('Form submitted successfully:', response.data);
@@ -482,6 +486,8 @@ const submit = () => {
   } else {
     // Create new draft ordinance
     console.log('Submitting CREATE with extracted_text:', concatenatedExtractedText.substring(0, 100) + '...')
+
+    formData.set('is_visible', form.is_visible ? '1' : '0')
 
     submitUpload('/draft-ordinances', formData)
       .then(response => {

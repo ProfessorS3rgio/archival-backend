@@ -24,11 +24,13 @@ class Accomplishment extends Model
         'file_type',
         'date_uploaded',
         'extracted_text',
+        'is_visible',
     ];
 
     protected $casts = [
         'accomplishment_year' => 'date',
         'date_uploaded' => 'datetime',
+        'is_visible' => 'boolean',
     ];
 
     public function uploader(): BelongsTo

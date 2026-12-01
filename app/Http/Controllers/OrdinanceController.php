@@ -148,6 +148,7 @@ class OrdinanceController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'ordinance_no' => 'nullable|string|max:255',
             'author' => 'nullable|string|max:255',
             'session' => 'nullable|string|max:255',
@@ -180,6 +181,7 @@ class OrdinanceController extends Controller
             'date_approved' => $validated['date_approved'] ?? null,
             'municipality' => $validated['municipality'] ?? null,
             'is_municipal' => $validated['is_municipal'] ?? false,
+            'is_visible' => $validated['is_visible'] ?? true,
             'added_by' => $validated['added_by'],
             'extracted_text' => $extractedText,
         ]);
@@ -331,6 +333,7 @@ class OrdinanceController extends Controller
         \Log::info('Files data', $request->file('files') ?? []);
         
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'ordinance_no' => 'nullable|string|max:255',
             'author' => 'nullable|string|max:255',
             'session' => 'nullable|string|max:255',

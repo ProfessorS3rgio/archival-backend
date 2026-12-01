@@ -24,11 +24,13 @@ class MemorandumOfAgreement extends Model
         'file_type',
         'date_uploaded',
         'extracted_text',
+        'is_visible',
     ];
 
     protected $casts = [
         'date_received' => 'date',
         'date_uploaded' => 'datetime',
+        'is_visible' => 'boolean',
     ];
 
     public function addedBy(): BelongsTo

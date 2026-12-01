@@ -29,10 +29,12 @@ class Project extends Model
         'file_size',
         'file_type',
         'extracted_text',
+        'is_visible',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'is_visible' => 'boolean',
     ];
 
     public function addedBy(): BelongsTo

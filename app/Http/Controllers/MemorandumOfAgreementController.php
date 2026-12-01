@@ -65,6 +65,7 @@ class MemorandumOfAgreementController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'resolution_no' => 'nullable|string|max:255',
             'date_received' => 'nullable|date|after_or_equal:1000-01-01|before_or_equal:9999-12-31',
             'title' => 'required|string|max:255',
@@ -156,7 +157,7 @@ class MemorandumOfAgreementController extends Controller
             'year' => 'nullable|integer|min:1900|max:' . (date('Y') + 10),
             'extracted_text' => 'nullable',
             'file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:10240', // 10MB max
-            'is_visible' => 'boolean',
+            'is_visible' => 'sometimes|boolean',
         ]);
 
         $validated['last_modified_by'] = auth()->id();

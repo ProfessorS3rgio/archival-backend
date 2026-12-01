@@ -393,6 +393,7 @@
         </div>
 
         <!-- Submit Buttons -->
+        <DocumentVisibilityField v-model="form.is_visible" />
         <div class="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
           <Link
             href="/ordinances"
@@ -433,6 +434,7 @@ import { useUploadSubmission } from '@/composables/useUploadSubmission'
 import { ref, computed, onUnmounted } from 'vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { useForm, usePage } from '@inertiajs/vue3'
+import DocumentVisibilityField from '@/Components/DocumentVisibilityField.vue'
 import { Link } from '@inertiajs/vue3'
 import { router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
@@ -477,6 +479,7 @@ const form = useForm({
   date_approved: props.ordinance?.date_approved ? props.ordinance.date_approved.split(' ')[0] : '',
   added_by: props.ordinance?.added_by || '',
   municipality: props.ordinance?.municipality || '',
+  is_visible: props.ordinance?.is_visible ?? true,
   is_municipal: props.ordinance?.is_municipal ?? page.url.includes('municipal'),
   files: [],
   extracted_text: props.ordinance?.extracted_text || '',
@@ -613,6 +616,7 @@ const submit = () => {
     formData.append('_method', 'PUT');
     
     // Submit using Axios directly
+    formData.set('is_visible', form.is_visible ? '1' : '0')
     submitUpload(`/ordinances/${props.ordinance.ordinance_id}`, formData)
       .then(response => {
         console.log('Form submitted successfully:', response.data);
@@ -638,6 +642,7 @@ const submit = () => {
     console.log('Submitting CREATE with extracted_text:', concatenatedExtractedText.substring(0, 100) + '...')
     
     // Submit using Axios directly
+    formData.set('is_visible', form.is_visible ? '1' : '0')
     submitUpload('/ordinances', formData)
       .then(response => {
         console.log('Form submitted successfully:', response.data);

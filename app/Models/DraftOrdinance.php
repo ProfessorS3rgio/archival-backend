@@ -21,11 +21,13 @@ class DraftOrdinance extends Model
         'title',
         'subject',
         'date_drafted',
-        'status'
+        'status',
+        'is_visible',
     ];
 
     protected $casts = [
         'date_drafted' => 'datetime',
+        'is_visible' => 'boolean',
     ];
 
     public function addedBy(): BelongsTo

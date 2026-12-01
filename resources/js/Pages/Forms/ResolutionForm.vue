@@ -395,6 +395,7 @@
         </div>
 
         <!-- Submit Buttons -->
+        <DocumentVisibilityField v-model="form.is_visible" />
         <div class="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
           <Link
             href="/resolutions"
@@ -435,6 +436,7 @@ import { useUploadSubmission } from '@/composables/useUploadSubmission'
 import { ref, computed, onUnmounted } from 'vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { useForm, usePage, router } from '@inertiajs/vue3'
+import DocumentVisibilityField from '@/Components/DocumentVisibilityField.vue'
 import { Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import MergePdfButton from '@/Components/MergePdfButton.vue'
@@ -471,6 +473,7 @@ const form = useForm({
   date_approved: props.resolution?.date_approved ? props.resolution.date_approved.split(' ')[0] : '',
   added_by: props.resolution?.added_by || '',
   municipality: props.resolution?.municipality || '',
+  is_visible: props.resolution?.is_visible ?? true,
   is_municipal: props.resolution?.is_municipal ?? page.url.includes('municipal'),
   files: [],
   extracted_text: props.resolution?.extracted_text || '',
@@ -614,6 +617,7 @@ const submit = () => {
     formData.append('_method', 'PUT');
     
     // Submit using Axios directly
+    formData.set('is_visible', form.is_visible ? '1' : '0')
     submitUpload(`/resolutions/${props.resolution.resolution_id}`, formData)
       .then(response => {
         console.log('Form submitted successfully:', response.data);
@@ -639,6 +643,7 @@ const submit = () => {
     console.log('Submitting CREATE with extracted_text:', concatenatedExtractedText.substring(0, 100) + '...')
     
     // Submit using Axios directly
+    formData.set('is_visible', form.is_visible ? '1' : '0')
     submitUpload('/resolutions', formData)
       .then(response => {
         console.log('Form submitted successfully:', response.data);

@@ -52,6 +52,7 @@ class DraftOrdinanceController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'author' => 'nullable|string|max:255',
             'session' => 'nullable|string|max:255',
             'title' => 'nullable|string|max:255',
@@ -204,6 +205,7 @@ class DraftOrdinanceController extends Controller
         $oldValues = $draft->getAttributes();
 
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'author' => 'nullable|string|max:255',
             'session' => 'nullable|string|max:255',
             'title' => 'nullable|string|max:255',

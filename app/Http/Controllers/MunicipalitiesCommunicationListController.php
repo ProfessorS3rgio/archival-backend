@@ -192,6 +192,7 @@ class MunicipalitiesCommunicationListController extends Controller
             'files' => 'nullable|array|max:1',
             'files.*' => 'bail|required|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:10240',
             'extracted_text' => 'nullable|string',
+            'is_visible' => 'sometimes|boolean',
             'remove_existing_file' => 'nullable|boolean',
         ], [
             'files.max' => 'Choose one attachment per municipal communication.',

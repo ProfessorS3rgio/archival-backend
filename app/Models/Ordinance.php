@@ -22,11 +22,13 @@ class Ordinance extends Model
         'date_approved',
         'is_municipal',
         'municipality',
-        'extracted_text'
+        'extracted_text',
+        'is_visible',
     ];
     
     protected $casts = [
         'date_approved' => 'date',
+        'is_visible' => 'boolean',
     ];
 
     public function files()

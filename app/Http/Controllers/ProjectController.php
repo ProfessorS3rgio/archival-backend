@@ -89,6 +89,7 @@ class ProjectController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'code_no' => 'nullable|integer|min:-2147483648|max:2147483647',
             'district' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
@@ -195,7 +196,7 @@ class ProjectController extends Controller
             'amount' => 'nullable|numeric|min:0|max:9999999999.99',
             'extracted_text' => ['nullable', new \App\Rules\TextOrTextList],
             'file' => 'nullable|file|mimes:pdf,doc,docx|max:10240', // 10MB max
-            'is_visible' => 'boolean',
+            'is_visible' => 'sometimes|boolean',
         ]);
 
         $validated['last_modified_by'] = auth()->id();

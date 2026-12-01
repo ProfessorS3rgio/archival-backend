@@ -31,6 +31,7 @@ class NationalOfficeCommunicationList extends Model
 
     protected $casts = [
         'date_received' => 'date',
+        'is_visible' => 'boolean',
     ];
 
     public function addedBy(): BelongsTo

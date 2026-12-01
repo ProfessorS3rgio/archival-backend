@@ -312,6 +312,7 @@
         </div>
 
         <!-- Submit Buttons -->
+        <DocumentVisibilityField v-model="form.is_visible" />
         <div class="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
           <Link
             href="/provincial-offices"
@@ -352,6 +353,7 @@ import { useUploadSubmission } from '@/composables/useUploadSubmission'
 import { ref, computed, onUnmounted, onMounted, watch } from 'vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { useForm, usePage, router } from '@inertiajs/vue3'
+import DocumentVisibilityField from '@/Components/DocumentVisibilityField.vue'
 import { Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import MergePdfButton from '@/Components/MergePdfButton.vue'
@@ -378,6 +380,7 @@ const form = useForm({
   title: '',
   subject: '',
   year: new Date().getFullYear(),
+  is_visible: props.provincialOffice?.is_visible ?? true,
   Date_received: '',
   files: [],
   extracted_text: props.provincialOffice?.extracted_text || ''
@@ -551,6 +554,7 @@ const submit = async () => {
     formData.append('_method', 'PUT')
 
     // Submit using Axios directly
+    formData.set('is_visible', form.is_visible ? '1' : '0')
     submitUpload(submitUrl, formData)
       .then(response => {
         console.log('Form submitted successfully')
@@ -581,6 +585,8 @@ const submit = async () => {
     if (form.extracted_text) {
       formData.append('extracted_text', form.extracted_text)
     }
+
+    formData.set('is_visible', form.is_visible ? '1' : '0')
 
     submitUpload(submitUrl, formData)
       .then(response => {

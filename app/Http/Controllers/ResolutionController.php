@@ -156,6 +156,7 @@ class ResolutionController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate(rules: [
+            'is_visible' => 'sometimes|boolean',
             'resolution_no' => 'nullable|string|max:255',
             'author' => 'nullable|string|max:255',
             'session' => 'nullable|string|max:255',
@@ -182,6 +183,7 @@ class ResolutionController extends Controller
             'date_approved' => $validated['date_approved'] ?? null,
             'municipality' => $validated['municipality'] ?? null,
             'is_municipal' => $validated['is_municipal'] ?? false,
+            'is_visible' => $validated['is_visible'] ?? true,
             'added_by' => $validated['added_by'],
             'extracted_text' => is_string($validated['extracted_text'] ?? null) ? $validated['extracted_text'] : (is_array($validated['extracted_text'] ?? null) ? implode('\n\n', array_filter($validated['extracted_text'])) : null),
         ]);
@@ -346,6 +348,7 @@ class ResolutionController extends Controller
         ]);
         
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'resolution_no' => 'nullable|string|max:255',
             'author' => 'nullable|string|max:255',
             'session' => 'nullable|string|max:255',

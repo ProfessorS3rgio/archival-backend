@@ -72,6 +72,7 @@ class AccomplishmentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'title' => 'required|string|max:255',
             'respondent' => 'nullable|string|max:255',
             'complainant' => 'nullable|string|max:255',
@@ -163,7 +164,7 @@ class AccomplishmentController extends Controller
             'accomplishment_year' => 'nullable|date|after_or_equal:1000-01-01|before_or_equal:9999-12-31',
             'extracted_text' => ['nullable', new \App\Rules\TextOrTextList],
             'file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:10240', // 10MB max
-            'is_visible' => 'boolean',
+            'is_visible' => 'sometimes|boolean',
         ]);
 
         $validated['last_modified_by'] = auth()->id();

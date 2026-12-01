@@ -404,6 +404,7 @@
         </div>
 
         <!-- Submit Button -->
+        <DocumentVisibilityField v-model="form.is_visible" />
         <div class="flex justify-end pt-6 border-t border-gray-200 dark:border-gray-700">
           <button
             type="submit"
@@ -433,6 +434,7 @@ import { useUploadSubmission } from '@/composables/useUploadSubmission'
 import { ref, computed, onUnmounted } from 'vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { useForm, router } from '@inertiajs/vue3'
+import DocumentVisibilityField from '@/Components/DocumentVisibilityField.vue'
 import { Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { useFileUpload } from '@/composables/useFileUpload'
@@ -460,6 +462,7 @@ const form = useForm({
   year: props.project?.year || '',
   source_fund: props.project?.source_fund || '',
   source_type: props.project?.source_type || '',
+  is_visible: props.project?.is_visible ?? true,
   amount: props.project?.amount || '',
   file: null,
   files: [], // Add files array for composable compatibility
@@ -523,7 +526,7 @@ const submit = async () => {
 
   // Build FormData
   const formData = new FormData()
-  
+
   // Add all standard fields
   formData.append('code_no', form.code_no)
   formData.append('district', form.district)
@@ -536,7 +539,7 @@ const submit = async () => {
   formData.append('source_type', form.source_type)
   formData.append('amount', form.amount)
   formData.append('extracted_text', extractedText || '')
-  
+
   // Add file if present
   if (selectedFiles.value && selectedFiles.value.length > 0) {
     formData.append('file', selectedFiles.value[0])
@@ -547,7 +550,9 @@ const submit = async () => {
       // Update existing project
       console.log('Submitting UPDATE with extracted_text:', extractedText.substring(0, 100) + '...')
       formData.append('_method', 'PUT')
-      
+
+      formData.set('is_visible', form.is_visible ? '1' : '0')
+
       submitUpload(`/projects/${props.project.project_id}`, formData)
         .then(response => {
           console.log('Form submitted successfully:', response.data)
@@ -561,7 +566,9 @@ const submit = async () => {
     } else {
       // Create new project
       console.log('Submitting CREATE with extracted_text:', extractedText.substring(0, 100) + '...')
-      
+
+      formData.set('is_visible', form.is_visible ? '1' : '0')
+
       submitUpload('/projects', formData)
         .then(response => {
           console.log('Form submitted successfully:', response.data)

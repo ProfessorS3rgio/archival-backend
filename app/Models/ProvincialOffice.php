@@ -30,6 +30,7 @@ class ProvincialOffice extends Model
 
     protected $casts = [
         'Date_received' => 'date',
+        'is_visible' => 'boolean',
     ];
 
     public function addedBy(): BelongsTo

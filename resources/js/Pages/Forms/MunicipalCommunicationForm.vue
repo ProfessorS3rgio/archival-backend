@@ -319,6 +319,7 @@
         </div>
 
         <!-- Submit Button -->
+        <DocumentVisibilityField v-model="form.is_visible" />
         <div class="flex justify-end pt-6 border-t border-gray-200 dark:border-gray-700">
           <button
             type="submit"
@@ -348,6 +349,7 @@ import { useUploadSubmission } from '@/composables/useUploadSubmission'
 import { ref, computed, onUnmounted, onMounted } from 'vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { useForm, usePage, router } from '@inertiajs/vue3'
+import DocumentVisibilityField from '@/Components/DocumentVisibilityField.vue'
 import { Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { useCommunicationFileUpload } from '@/composables/useCommunicationFileUpload'
@@ -363,6 +365,7 @@ const form = useForm({
   title: '',
   subject: '',
   year: new Date().getFullYear(),
+  is_visible: props.municipalCommunication?.is_visible ?? true,
   date_received: '',
   files: [],
   extracted_text: ''
@@ -479,6 +482,7 @@ const submit = async () => {
     ? `/municipal-communications/${props.municipalCommunication.municipalitites_communication_id}`
     : '/municipal-communications'
   try {
+    data.set('is_visible', form.is_visible ? '1' : '0')
     await submitUpload(url, data)
     router.visit('/municipal-communications')
   } catch {

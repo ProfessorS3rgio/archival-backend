@@ -88,6 +88,7 @@ class NationalOfficeCommunicationListController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'is_visible' => 'sometimes|boolean',
             'title' => 'nullable|string|max:255',
             'subject' => 'nullable|string|max:255',
             'provincial_resolution_no' => 'nullable|string|max:255',
@@ -241,7 +242,7 @@ class NationalOfficeCommunicationListController extends Controller
             'files' => 'nullable|array',
             'files.*' => 'file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:10240', // 10MB max
             'extracted_text' => 'nullable|string',
-            'is_visible' => 'boolean',
+            'is_visible' => 'sometimes|boolean',
             'remove_existing_file' => 'nullable',
         ]);
 

@@ -149,7 +149,7 @@
                     Download
                   </a>
                 </div>
-                
+
                 <!-- PDF Preview -->
                 <div v-if="accomplishment.file_type === 'application/pdf'" class="mt-4">
                   <embed 
@@ -168,7 +168,7 @@
                     class="border border-gray-200 dark:border-gray-600 rounded"
                   ></iframe>
                 </div>
-                
+
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
                   Upload a new file above to replace the current file.
                 </p>
@@ -245,6 +245,7 @@
         </div>
 
         <!-- Submit Button -->
+        <DocumentVisibilityField v-model="form.is_visible" />
         <div class="flex justify-end pt-6 border-t border-gray-200 dark:border-gray-700">
           <button
             type="submit"
@@ -274,6 +275,7 @@ import { useUploadSubmission } from '@/composables/useUploadSubmission'
 import { ref, computed, onUnmounted } from 'vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { useForm, router } from '@inertiajs/vue3'
+import DocumentVisibilityField from '@/Components/DocumentVisibilityField.vue'
 import { Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { useFileUpload } from '@/composables/useFileUpload'
@@ -295,6 +297,7 @@ const form = useForm({
   title: props.accomplishment?.title || '',
   respondent: props.accomplishment?.respondent || '',
   complainant: props.accomplishment?.complainant || '',
+  is_visible: props.accomplishment?.is_visible ?? true,
   accomplishment_year: props.accomplishment?.accomplishment_year || '',
   file: null,
   extracted_text: props.accomplishment?.extracted_text || '',
@@ -345,14 +348,14 @@ const submit = async () => {
 
   // Build FormData
   const formData = new FormData()
-  
+
   // Add all standard fields
   formData.append('title', form.title)
   formData.append('respondent', form.respondent)
   formData.append('complainant', form.complainant)
   formData.append('accomplishment_year', form.accomplishment_year)
   formData.append('extracted_text', extractedText || '')
-  
+
   // Add file if present
   if (selectedFiles.value && selectedFiles.value.length > 0) {
     formData.append('file', selectedFiles.value[0])
@@ -363,7 +366,9 @@ const submit = async () => {
       // Update existing accomplishment
       console.log('Submitting UPDATE with extracted_text:', extractedText.substring(0, 100) + '...')
       formData.append('_method', 'PUT')
-      
+
+      formData.set('is_visible', form.is_visible ? '1' : '0')
+
       submitUpload(`/accomplishments/${props.accomplishment.accomplish_id}`, formData)
         .then(response => {
           console.log('Form submitted successfully:', response.data)
@@ -377,7 +382,9 @@ const submit = async () => {
     } else {
       // Create new accomplishment
       console.log('Submitting CREATE with extracted_text:', extractedText.substring(0, 100) + '...')
-      
+
+      formData.set('is_visible', form.is_visible ? '1' : '0')
+
       submitUpload('/accomplishments', formData)
         .then(response => {
           console.log('Form submitted successfully:', response.data)
