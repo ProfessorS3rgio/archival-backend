@@ -117,7 +117,7 @@
               <div class="w-full sm:w-auto sm:min-w-[280px]">
                 <SearchBar
                   v-model="searchInput"
-                  placeholder="Search by title, respondent, complainant, district, or location..."
+                  placeholder="Search title, parties, location, or document text..."
                   :results-count="searchQuery ? filteredProjects.length : null"
                   :is-loading="isSearching"
                 />

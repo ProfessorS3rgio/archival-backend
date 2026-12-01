@@ -1,5 +1,33 @@
 import { computed } from 'vue'
 
+// Require every entered term to occur in a searchable field for legislator search.
+export const searchLegislatorDocuments = (documents, query) => {
+  const normalized = query.trim().toLocaleLowerCase()
+  if (!normalized) return documents
+  const terms = normalized.split(/\s+/)
+
+  return documents.flatMap(doc => {
+    if (!doc.type) return []
+    const number = String(doc.document_number || '').toLocaleLowerCase()
+    const title = String(doc.title || '').toLocaleLowerCase()
+    const metadata = [doc.author, doc.subject, doc.respondent, doc.complainant,
+      doc.type, getTypeLabel(doc.type), doc.activity_year, doc.created_at,
+      ...(doc.search_details || [])].filter(value => value != null).join(' ').toLocaleLowerCase()
+    const contents = [doc.extracted_text, ...(doc.file_texts || [])].filter(Boolean).join(' ').toLocaleLowerCase()
+    let score = 0
+    for (const term of terms) {
+      if (number.includes(term)) score += 100
+      else if (title.includes(term)) score += 40
+      else if (metadata.includes(term)) score += 25
+      else if (contents.includes(term)) score += 10
+      else return []
+    }
+    if (number === normalized) score += 200
+    else if (title.includes(normalized)) score += 50
+    return [{ ...doc, searchScore: score }]
+  })
+}
+
 // Advanced search function for better document discovery
 export const performAdvancedSearch = (documents, query) => {
   if (!query.trim()) return documents
@@ -8,15 +36,16 @@ export const performAdvancedSearch = (documents, query) => {
   const results = []
 
   documents.forEach(doc => {
-    // Skip documents with missing required fields
-    if (!doc.title || !doc.type) return
+    if (!doc.type) return
     
     let totalScore = 0
-    const title = doc.title.toLowerCase()
+    const title = (doc.title || '').toLowerCase()
     const type = doc.type.toLowerCase()
     const typeLabel = getTypeLabel(doc.type).toLowerCase()
     const dateStr = formatDate(doc.created_at).toLowerCase()
     const parties = [doc.respondent, doc.complainant].filter(Boolean).join(' ').toLowerCase()
+    const number = String(doc.document_number || '').toLowerCase()
+    const details = [doc.author, doc.subject, ...(doc.search_details || [])].filter(Boolean).join(' ').toLowerCase()
     const extractedText = doc.extracted_text ? doc.extracted_text.toLowerCase() : ''
 
     // Search each term across multiple fields
@@ -40,7 +69,7 @@ export const performAdvancedSearch = (documents, query) => {
         termScore += 40
       }
       // Fuzzy matching in title (allowing for typos)
-      else if (calculateLevenshteinDistance(title, term) <= Math.max(1, term.length * 0.3)) {
+      else if (Math.abs(title.length - term.length) <= Math.max(1, term.length * 0.3) && calculateLevenshteinDistance(title, term) <= Math.max(1, term.length * 0.3)) {
         termScore += 20
       }
 
@@ -52,6 +81,9 @@ export const performAdvancedSearch = (documents, query) => {
       if (parties.includes(term)) {
         termScore += 40
       }
+
+      if (number.includes(term)) termScore += 100
+      if (details.includes(term)) termScore += 40
 
       // Date matching
       if (dateStr.includes(term)) {
@@ -79,7 +111,7 @@ export const performAdvancedSearch = (documents, query) => {
       results.push({
         ...doc,
         searchScore: totalScore,
-        searchHighlights: getSearchHighlights(doc.title, searchTerms)
+        searchHighlights: getSearchHighlights(doc.title || '', searchTerms)
       })
     }
   })
@@ -158,7 +190,8 @@ export const getTypeLabel = (type) => {
     'moa': 'MOA',
     'municipal-communication': 'Municipal Communication',
     'national-office-communication': 'National Office',
-    'provincial-office': 'Provincial Office'
+    'provincial-office': 'Provincial Office',
+    'committee-report': 'Committee Report'
   }
   return labels[type] || type.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
 }

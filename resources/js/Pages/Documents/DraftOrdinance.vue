@@ -330,13 +330,15 @@ const filteredDrafts = computed(() => {
   let filtered = props.drafts || []
 
   // Apply search filter
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
+  if (searchQuery.value.trim()) {
+    const query = searchQuery.value.toLowerCase().trim()
     filtered = filtered.filter(draft => {
       return (
         draft.title?.toLowerCase().includes(query) ||
         draft.ordinance_draft_id?.toString().toLowerCase().includes(query) ||
         draft.author?.toLowerCase().includes(query) ||
+        draft.subject?.toLowerCase().includes(query) ||
+        draft.extracted_text?.toLowerCase().includes(query) ||
         draft.files?.some(f => 
           f.file_name?.toLowerCase().includes(query) ||
           f.extracted_text?.toLowerCase().includes(query)

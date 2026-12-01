@@ -14,13 +14,18 @@
       :value="modelValue"
       @input="$emit('update:modelValue', $event.target.value)"
       :placeholder="placeholder"
+      :aria-label="placeholder"
+      :aria-busy="isLoading"
+      @keydown.esc="$emit('update:modelValue', '')"
       class="block w-full pl-9 pr-9 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
     />
     <button
       v-if="modelValue"
+      type="button"
       @click="$emit('update:modelValue', '')"
       class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
       title="Clear search"
+      aria-label="Clear search"
     >
       <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -38,6 +43,8 @@
     >
       <div
         v-if="modelValue && resultsCount !== null && !isLoading"
+        role="status"
+        aria-live="polite"
         class="absolute top-full left-0 mt-1 text-xs text-gray-500 dark:text-gray-400"
       >
         {{ resultsCount }} {{ resultsCount === 1 ? 'result' : 'results' }} found

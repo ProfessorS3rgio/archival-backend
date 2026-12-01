@@ -42,7 +42,7 @@
               ref="searchInput"
               v-model="searchQuery"
               type="search"
-              placeholder="Search by title, author, year, or keyword..."
+              placeholder="Search number, title, author, or document text..."
               class="w-full rounded-xl border border-gray-300 bg-white py-3 pl-12 pr-4 text-gray-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
             />
             </div>
@@ -85,6 +85,7 @@
               <label for="type-filter" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Document type</label>
               <select id="type-filter" v-model="selectedType" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
               <option value="">All document types</option>
+              <option v-if="selectedType && !availableTypesForFilter.some(type => type.value === selectedType)" :value="selectedType">{{ getTypeLabel(selectedType) }}</option>
               <option v-for="type in availableTypesForFilter" :key="type.value" :value="type.value">{{ type.label }}</option>
               </select>
             </div>
@@ -92,6 +93,7 @@
               <label for="year-filter" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Activity year</label>
               <select id="year-filter" v-model="selectedYear" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
                 <option value="">All years</option>
+                <option v-if="selectedYear && !availableYearsForFilter.includes(Number(selectedYear))" :value="selectedYear">{{ selectedYear }}</option>
                 <option v-for="year in availableYearsForFilter" :key="year" :value="String(year)">{{ year }}</option>
               </select>
             </div>
@@ -99,6 +101,7 @@
               <label for="author-filter" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Author</label>
               <select id="author-filter" v-model="selectedAuthor" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
                 <option value="">All authors</option>
+                <option v-if="selectedAuthor && !availableAuthorsForFilter.some(author => author.toLowerCase() === selectedAuthor.toLowerCase())" :value="selectedAuthor">{{ selectedAuthor }}</option>
                 <option v-for="author in availableAuthorsForFilter" :key="author" :value="author">{{ author }}</option>
               </select>
             </div>
@@ -125,6 +128,7 @@
                   <p class="font-semibold text-gray-900 dark:text-white">{{ document.title || 'Untitled document' }}</p>
                   <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                     {{ getTypeLabel(document.type) }}
+                    <span v-if="document.document_number"> · No. {{ document.document_number }}</span>
                     <span v-if="document.activity_year"> · {{ document.activity_year }}</span>
                     <span v-if="document.author"> · {{ document.author }}</span>
                   </p>
@@ -149,7 +153,7 @@
             Showing <span class="font-semibold text-gray-700 dark:text-gray-200">{{ displayedDocuments.length }}</span>
             of <span class="font-semibold text-gray-700 dark:text-gray-200">{{ resultCount }}</span> matching documents
           </p>
-          <span v-if="resultCount > displayLimit" class="text-xs text-gray-400 dark:text-gray-500">First {{ displayLimit }} shown</span>
+          <button v-if="resultCount > displayLimit" type="button" @click="displayLimit += 30" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Show more</button>
         </div>
       </section>
 
@@ -168,7 +172,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { getDocumentActivityYear, getTypeLabel, getViewUrl, performAdvancedSearch } from '@/composables/useDocumentSearch'
+import { getDocumentActivityYear, getTypeLabel, getViewUrl, searchLegislatorDocuments } from '@/composables/useDocumentSearch'
 import { useDashboard } from '@/composables/useDashboard'
 
 const props = defineProps({
@@ -193,7 +197,6 @@ const {
   selectedYear,
   selectedAuthor,
   documentsSource,
-  filteredDocuments,
   getTypeIcon,
   getTypeIconClass
 } = useDashboard(props)
@@ -212,19 +215,22 @@ const documentTypes = [
   { value: 'committee-report', label: 'Committee reports' }
 ]
 
-const displayLimit = 10
+const displayLimit = ref(30)
 const resultCount = computed(() => filteredDocuments.value.length)
-const displayedDocuments = computed(() => filteredDocuments.value.slice(0, displayLimit))
+const displayedDocuments = computed(() => filteredDocuments.value.slice(0, displayLimit.value))
 const hasFilters = computed(() => Boolean(searchQuery.value || selectedType.value || selectedYear.value || selectedAuthor.value))
 
 const allDocuments = computed(() => Object.values(documentsSource.value).flat())
+const searchedDocuments = computed(() => searchLegislatorDocuments(allDocuments.value, searchQuery.value))
+const filteredDocuments = computed(() => {
+  const documents = documentsForFilterOptions(null)
+  return documents.sort((a, b) => searchQuery.value.trim()
+    ? (b.searchScore - a.searchScore) || (new Date(b.created_at) - new Date(a.created_at))
+    : new Date(b.created_at) - new Date(a.created_at))
+})
 
 const documentsForFilterOptions = (excludedFilter) => {
-  let documents = [...allDocuments.value]
-
-  if (searchQuery.value.trim()) {
-    documents = performAdvancedSearch(documents, searchQuery.value.trim())
-  }
+  let documents = [...searchedDocuments.value]
   if (excludedFilter !== 'type' && selectedType.value) {
     documents = documents.filter(document => document.type === selectedType.value)
   }
@@ -268,23 +274,7 @@ const availableAuthorsForFilter = computed(() => {
   return [...new Set(authors)].sort((a, b) => a.localeCompare(b))
 })
 
-watch(availableTypesForFilter, (types) => {
-  if (selectedType.value && !types.some(type => type.value === selectedType.value)) {
-    selectedType.value = ''
-  }
-})
-
-watch(availableYearsForFilter, (years) => {
-  if (selectedYear.value && !years.includes(Number(selectedYear.value))) {
-    selectedYear.value = ''
-  }
-})
-
-watch(availableAuthorsForFilter, (authors) => {
-  if (selectedAuthor.value && !authors.some(author => author.toLowerCase() === selectedAuthor.value.toLowerCase())) {
-    selectedAuthor.value = ''
-  }
-})
+watch([searchQuery, selectedType, selectedYear, selectedAuthor], () => { displayLimit.value = 30 })
 
 const clearSearch = () => {
   searchQuery.value = ''

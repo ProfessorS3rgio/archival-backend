@@ -350,7 +350,8 @@ const filteredDrafts = computed(() => {
           draft.title?.toLowerCase().includes(query) ||
           draft.resolution_draft_id?.toString().toLowerCase().includes(query) ||
           draft.author?.toLowerCase().includes(query) ||
-          draft.subject?.toLowerCase().includes(query)
+          draft.subject?.toLowerCase().includes(query) ||
+          draft.extracted_text?.toLowerCase().includes(query)
         )
         
         // Search in file names and extracted text

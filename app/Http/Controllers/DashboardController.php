@@ -25,10 +25,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $ordinances = Ordinance::all();
-        $resolutions = Resolution::all();
-        $draftOrdinances = DraftOrdinance::all();
-        $draftResolutions = DraftResolution::all();
+        $isLegislator = Auth::user()?->role === 'legislator';
+        $ordinances = ($isLegislator ? Ordinance::with('files') : Ordinance::query())->get();
+        $resolutions = ($isLegislator ? Resolution::with('files') : Resolution::query())->get();
+        $draftOrdinances = ($isLegislator ? DraftOrdinance::with('files') : DraftOrdinance::query())->get();
+        $draftResolutions = ($isLegislator ? DraftResolution::with('files') : DraftResolution::query())->get();
         $accomplishments = Accomplishment::all();
         $projects = Project::all();
         $moas = MemorandumOfAgreement::all();
@@ -73,6 +74,10 @@ class DashboardController extends Controller
                     'id' => $item->ordinance_id,
                     'title' => $item->title,
                     'type' => 'ordinance',
+                    'file_texts' => $item->relationLoaded('files') ? $item->files->pluck('extracted_text')->filter()->values() : [],
+                    'search_details' => $item->relationLoaded('files') ? $item->files->pluck('file_name')->filter()->values() : [],
+                    'document_number' => $item->ordinance_no,
+                    'subject' => $item->subject,
                     'author' => $item->author,
                     'date_approved' => $item->date_approved,
                     'created_at' => $item->created_at,
@@ -84,6 +89,10 @@ class DashboardController extends Controller
                     'id' => $item->resolution_id,
                     'title' => $item->title,
                     'type' => 'resolution',
+                    'file_texts' => $item->relationLoaded('files') ? $item->files->pluck('extracted_text')->filter()->values() : [],
+                    'search_details' => $item->relationLoaded('files') ? $item->files->pluck('file_name')->filter()->values() : [],
+                    'document_number' => $item->resolution_no,
+                    'subject' => $item->subject,
                     'author' => $item->author,
                     'date_approved' => $item->date_approved,
                     'created_at' => $item->created_at,
@@ -95,6 +104,8 @@ class DashboardController extends Controller
                     'id' => $item->ordinance_draft_id,
                     'title' => $item->title,
                     'type' => 'draft-ordinance',
+                    'file_texts' => $item->relationLoaded('files') ? $item->files->pluck('extracted_text')->filter()->values() : [],
+                    'search_details' => $item->relationLoaded('files') ? $item->files->pluck('file_name')->filter()->values() : [],
                     'author' => $item->author,
                     'created_at' => $item->created_at,
                     'extracted_text' => $item->extracted_text
@@ -105,31 +116,33 @@ class DashboardController extends Controller
                     'id' => $item->resolution_draft_id,
                     'title' => $item->title,
                     'type' => 'draft-resolution',
+                    'file_texts' => $item->relationLoaded('files') ? $item->files->pluck('extracted_text')->filter()->values() : [],
+                    'search_details' => $item->relationLoaded('files') ? $item->files->pluck('file_name')->filter()->values() : [],
                     'author' => $item->author,
                     'created_at' => $item->created_at,
                     'extracted_text' => $item->extracted_text
                 ];
             }),
             'accomplishments' => $accomplishments->map(function ($item) {
-                return ['id' => $item->accomplish_id, 'title' => $item->title, 'type' => 'accomplishment', 'respondent' => $item->respondent, 'complainant' => $item->complainant, 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
+                return ['id' => $item->accomplish_id, 'title' => $item->title, 'type' => 'accomplishment', 'respondent' => $item->respondent, 'complainant' => $item->complainant, 'search_details' => [$item->file_name], 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
             }),
             'projects' => $projects->map(function ($item) {
-                return ['id' => $item->project_id, 'title' => $item->project_name, 'type' => 'project', 'respondent' => $item->respondent, 'complainant' => $item->complainant, 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
+                return ['id' => $item->project_id, 'title' => $item->project_name, 'type' => 'project', 'respondent' => $item->respondent, 'complainant' => $item->complainant, 'search_details' => [$item->code_no, $item->district, $item->location, $item->source_fund, $item->source_type], 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
             }),
             'moas' => $moas->map(function ($item) {
-                return ['id' => $item->moa_id, 'title' => $item->title, 'type' => 'moa', 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
+                return ['id' => $item->moa_id, 'title' => $item->title, 'type' => 'moa', 'document_number' => $item->resolution_no, 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
             }),
             'municipalCommunications' => $municipalCommunications->map(function ($item) {
-                return ['id' => $item->municipalitites_communication_id, 'title' => $item->title, 'type' => 'municipal-communication', 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
+                return ['id' => $item->municipalitites_communication_id, 'title' => $item->title, 'type' => 'municipal-communication', 'subject' => $item->subject, 'search_details' => [$item->file_name], 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
             }),
             'nationalOfficeCommunications' => $nationalOfficeCommunications->map(function ($item) {
-                return ['id' => $item->national_offices_id, 'title' => $item->title, 'type' => 'national-office-communication', 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
+                return ['id' => $item->national_offices_id, 'title' => $item->title, 'type' => 'national-office-communication', 'document_number' => $item->provincial_resolution_no, 'subject' => $item->subject, 'search_details' => [$item->file_name], 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
             }),
             'provincialOffices' => $provincialOffices->map(function ($item) {
-                return ['id' => $item->provincial_offices_list_id, 'title' => $item->title, 'type' => 'provincial-office', 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
+                return ['id' => $item->provincial_offices_list_id, 'title' => $item->title, 'type' => 'provincial-office', 'subject' => $item->subject, 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
             }),
             'committeeReports' => $committeeReports->map(function ($item) {
-                return ['id' => $item->report_id, 'title' => $item->title, 'type' => 'committee-report', 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
+                return ['id' => $item->report_id, 'title' => $item->title, 'type' => 'committee-report', 'document_number' => $item->committee_report_no, 'subject' => $item->subject, 'created_at' => $item->created_at, 'extracted_text' => $item->extracted_text ?? null];
             }),
         ];
 
