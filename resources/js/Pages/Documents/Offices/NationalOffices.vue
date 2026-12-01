@@ -109,7 +109,7 @@
             <div>
               <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">All National Office Communications</h3>
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Showing {{ filteredCommunications.length }} of {{ communications.length }} communication{{ communications.length !== 1 ? 's' : '' }}
+                Showing {{ visibleCommunications.length }} of {{ filteredCommunications.length }} communication{{ filteredCommunications.length !== 1 ? 's' : '' }}
               </p>
             </div>
             <div class="flex min-w-0 flex-col flex-wrap sm:flex-row gap-3 w-full xl:w-auto">
@@ -179,7 +179,7 @@
             </thead>
             <tbody role="rowgroup" class="divide-y divide-gray-200 dark:divide-gray-700">
               <tr role="row"
-                v-for="communication in filteredCommunications"
+                v-for="communication in visibleCommunications"
                 :key="communication.national_offices_id"
                 class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
               >
@@ -254,6 +254,7 @@
             </tbody>
           </table>
         </div>
+        <ShowMoreButton v-if="hasMoreCommunications" @show-more="showMoreCommunications" />
         <div v-if="filteredCommunications.length === 0" class="text-center py-12">
           <Message2Line class="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
@@ -291,6 +292,8 @@
 <script setup>
 import { canDeleteDocument } from '@/utils/documentPermissions'
 import { ref, computed, watch } from 'vue'
+import { useShowMore } from '@/composables/useShowMore'
+import ShowMoreButton from '@/Components/ShowMoreButton.vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { Link } from '@inertiajs/vue3'
 import { router } from '@inertiajs/vue3'
@@ -379,6 +382,8 @@ const filteredCommunications = computed(() => {
   // All filtering is now done server-side, just return the communications
   return props.communications
 })
+
+const { visibleItems: visibleCommunications, hasMore: hasMoreCommunications, showMore: showMoreCommunications } = useShowMore(filteredCommunications)
 
 const formatDate = (date) => {
   if (!date) return 'N/A'

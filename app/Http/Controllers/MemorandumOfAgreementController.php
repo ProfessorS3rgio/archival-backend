@@ -29,7 +29,7 @@ class MemorandumOfAgreementController extends Controller
             });
         }
 
-        $memorandumOfAgreements = $query->latest('created_at')->get();
+        $memorandumOfAgreements = $query->latest('created_at')->orderByDesc('moa_id')->get();
 
         return Inertia::render('Documents/MemorandumOfAgreements', [
             'memorandumOfAgreements' => $memorandumOfAgreements,

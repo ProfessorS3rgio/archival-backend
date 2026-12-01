@@ -37,7 +37,7 @@ class OrdinanceController extends Controller
             });
         }
 
-        $ordinances = $query->get();
+        $ordinances = $query->orderByDesc('created_at')->orderByDesc('ordinance_id')->get();
 
         return Inertia::render('Documents/Ordinance/Ordinances', [
             'ordinances' => $ordinances,
@@ -76,7 +76,7 @@ class OrdinanceController extends Controller
             });
         }
 
-        $ordinances = $query->get();
+        $ordinances = $query->orderByDesc('created_at')->orderByDesc('ordinance_id')->get();
 
         return Inertia::render('Documents/Ordinance/Ordinances', [
             'ordinances' => $ordinances,
@@ -115,7 +115,7 @@ class OrdinanceController extends Controller
             });
         }
 
-        $ordinances = $query->get();
+        $ordinances = $query->orderByDesc('created_at')->orderByDesc('ordinance_id')->get();
 
         return Inertia::render('Documents/Ordinance/Ordinances', [
             'ordinances' => $ordinances,

@@ -109,7 +109,7 @@
             <div>
               <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">All Draft Ordinances</h3>
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Showing {{ filteredDrafts.length }} of {{ drafts.length }} draft{{ drafts.length !== 1 ? 's' : '' }}
+                Showing {{ visibleDrafts.length }} of {{ filteredDrafts.length }} draft{{ filteredDrafts.length !== 1 ? 's' : '' }}
               </p>
             </div>
             <div class="flex min-w-0 flex-col flex-wrap sm:flex-row gap-3 w-full xl:w-auto">
@@ -187,7 +187,7 @@
               </tr>
             </thead>
             <tbody role="rowgroup" class="divide-y divide-gray-200 dark:divide-gray-700">
-              <tr role="row" v-for="draft in filteredDrafts" :key="draft.draft_ordinance_id" class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+              <tr role="row" v-for="draft in visibleDrafts" :key="draft.draft_ordinance_id" class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                 <td role="cell" data-label="Draft No." data-field="identifier" class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                   <span v-html="highlightText(draft.ordinance_draft_id, searchQuery)"></span>
                 </td>
@@ -248,6 +248,7 @@
             </tbody>
           </table>
         </div>
+        <ShowMoreButton v-if="hasMoreDrafts" @show-more="showMoreDrafts" />
         <div v-if="filteredDrafts.length === 0" class="text-center py-12">
           <DraftIcon class="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
@@ -285,6 +286,8 @@
 <script setup>
 import { canDeleteDocument } from '@/utils/documentPermissions'
 import { ref, computed, watch } from 'vue'
+import { useShowMore } from '@/composables/useShowMore'
+import ShowMoreButton from '@/Components/ShowMoreButton.vue'
 import { Link } from '@inertiajs/vue3'
 import { router, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
@@ -358,6 +361,8 @@ const filteredDrafts = computed(() => {
 
   return filtered
 })
+
+const { visibleItems: visibleDrafts, hasMore: hasMoreDrafts, showMore: showMoreDrafts } = useShowMore(filteredDrafts)
 
 const highlightText = (text, query) => {
   if (!query || !text) return text

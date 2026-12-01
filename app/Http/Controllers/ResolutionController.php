@@ -37,7 +37,10 @@ class ResolutionController extends Controller
             });
         }
 
-        $resolutions = $query->get();
+        $resolutions = $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('resolution_id')
+            ->get();
 
         return Inertia::render('Documents/Resolution/Resolutions', [
             'resolutions' => $resolutions,
@@ -76,7 +79,10 @@ class ResolutionController extends Controller
             });
         }
 
-        $resolutions = $query->get();
+        $resolutions = $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('resolution_id')
+            ->get();
 
         return Inertia::render('Documents/Resolution/Resolutions', [
             'resolutions' => $resolutions,
@@ -115,7 +121,10 @@ class ResolutionController extends Controller
             });
         }
 
-        $resolutions = $query->get();
+        $resolutions = $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('resolution_id')
+            ->get();
 
         return Inertia::render('Documents/Resolution/Resolutions', [
             'resolutions' => $resolutions,

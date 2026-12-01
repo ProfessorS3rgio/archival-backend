@@ -1,0 +1,75 @@
+SSH access to the production droplet
+====================================
+
+Choose the commands for the Windows shell you are using. `C:\Users\...>` is
+Command Prompt; `PS C:\...>` is PowerShell. ssh-keygen will prompt for a
+passphrase; choose one and keep it private.
+
+Command Prompt (CMD)
+--------------------
+
+   if not exist "%USERPROFILE%\.ssh" mkdir "%USERPROFILE%\.ssh"
+   ssh-keygen -t ed25519 -C "archival-backend-prod" -f "%USERPROFILE%\.ssh\archival-backend-prod"
+   type "%USERPROFILE%\.ssh\archival-backend-prod.pub" | clip
+
+PowerShell
+----------
+
+1. Generate a dedicated Ed25519 key (this does not overwrite a key with this name):
+
+   ssh-keygen -t ed25519 -C "archival-backend-prod" -f "$env:USERPROFILE\.ssh\archival-backend-prod"
+
+2. Copy the public key to the clipboard:
+
+   Get-Content "$env:USERPROFILE\.ssh\archival-backend-prod.pub" | Set-Clipboard
+
+In the Linux server web console, sign in as the account you will use for SSH
+(the deployment docs use root), then run:
+
+   mkdir -p ~/.ssh
+   chmod 700 ~/.ssh
+   nano ~/.ssh/authorized_keys
+
+Paste the copied public key as a single line, save and exit nano, then run:
+
+   chmod 600 ~/.ssh/authorized_keys
+
+Back in Windows PowerShell, connect with:
+
+   ssh -i "$env:USERPROFILE\.ssh\archival-backend-prod" root@152.42.229.207
+
+On the first connection, verify the server host-key fingerprint against the
+fingerprint shown by the server console before accepting it. If SSH is being
+configured for a different Linux account, replace `root` in the connect command
+and add the public key to that account's `~/.ssh/authorized_keys` instead.
+
+The private key is the file without `.pub`. Never copy it to the server or share
+it. Only the `.pub` public key belongs in `authorized_keys`.
+
+
+Download a production database dump
+===================================
+
+The following commands use the server's local MariaDB/MySQL access and stream
+the SQL directly to your Windows Downloads folder; they do not leave a dump on
+the server. Keep the downloaded SQL file private because it contains database
+records.
+
+First, connect to the server:
+
+   ssh -i "%USERPROFILE%\.ssh\archival-backend-prod" root@152.42.229.207
+
+On the server, print only the configured database name (do not print DB_PASSWORD):
+
+   cd /var/www/archival-backend && grep '^DB_DATABASE=' .env
+
+Note the database name, then type `exit` to return to Windows Command Prompt.
+Replace `YOUR_DATABASE_NAME` below with that name and run this in CMD:
+
+   ssh -i "%USERPROFILE%\.ssh\archival-backend-prod" root@152.42.229.207 "mariadb-dump --single-transaction --routines --triggers YOUR_DATABASE_NAME" > "%USERPROFILE%\Downloads\archival-backend.sql"
+
+If the server says `mariadb-dump` is not found, use `mysqldump` in the command
+instead. Check that `%USERPROFILE%\Downloads\archival-backend.sql` exists and
+has a nonzero size before relying on it. If the dump reports database access
+denied, stop and use the database's approved backup credentials; do not put a
+password directly in this command.

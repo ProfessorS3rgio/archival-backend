@@ -109,7 +109,7 @@
             <div>
               <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">All Provincial Office Communications</h3>
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Showing {{ filteredProvincialOffices.length }} of {{ provincialOffices.length }} communication{{ provincialOffices.length !== 1 ? 's' : '' }}
+                Showing {{ visibleProvincialOffices.length }} of {{ filteredProvincialOffices.length }} communication{{ filteredProvincialOffices.length !== 1 ? 's' : '' }}
               </p>
             </div>
             <div class="flex min-w-0 flex-col flex-wrap sm:flex-row gap-3 w-full xl:w-auto">
@@ -179,7 +179,7 @@
             </thead>
             <tbody role="rowgroup" class="divide-y divide-gray-200 dark:divide-gray-700">
               <tr role="row"
-                v-for="provincialOffice in filteredProvincialOffices"
+                v-for="provincialOffice in visibleProvincialOffices"
                 :key="provincialOffice.provincial_offices_list_id"
                 class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
               >
@@ -254,6 +254,7 @@
             </tbody>
           </table>
         </div>
+        <ShowMoreButton v-if="hasMoreProvincialOffices" @show-more="showMoreProvincialOffices" />
         <div v-if="filteredProvincialOffices.length === 0" class="text-center py-12">
           <Message2Line class="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
@@ -291,6 +292,8 @@
 <script setup>
 import { canDeleteDocument } from '@/utils/documentPermissions'
 import { ref, computed, watch } from 'vue'
+import { useShowMore } from '@/composables/useShowMore'
+import ShowMoreButton from '@/Components/ShowMoreButton.vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { Link } from '@inertiajs/vue3'
 import { router } from '@inertiajs/vue3'
@@ -360,6 +363,8 @@ const filteredProvincialOffices = computed(() => {
 
   return filtered
 })
+
+const { visibleItems: visibleProvincialOffices, hasMore: hasMoreProvincialOffices, showMore: showMoreProvincialOffices } = useShowMore(filteredProvincialOffices)
 
 const formatDate = (date) => {
   if (!date) return 'N/A'

@@ -109,7 +109,7 @@
             <div>
               <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">All Memorandum of Agreements</h3>
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Showing {{ filteredMemorandumOfAgreements.length }} of {{ memorandumOfAgreements.length }} MOA{{ memorandumOfAgreements.length !== 1 ? 's' : '' }}
+                Showing {{ visibleMemorandumOfAgreements.length }} of {{ filteredMemorandumOfAgreements.length }} MOA{{ filteredMemorandumOfAgreements.length !== 1 ? 's' : '' }}
               </p>
             </div>
             <div class="flex min-w-0 flex-col flex-wrap sm:flex-row gap-3 w-full xl:w-auto">
@@ -168,7 +168,7 @@
             </thead>
             <tbody role="rowgroup" class="divide-y divide-gray-200 dark:divide-gray-700">
               <tr role="row"
-                v-for="memorandumOfAgreement in filteredMemorandumOfAgreements"
+                v-for="memorandumOfAgreement in visibleMemorandumOfAgreements"
                 :key="memorandumOfAgreement.moa_id"
                 class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
               >
@@ -248,6 +248,7 @@
             </tbody>
           </table>
         </div>
+        <ShowMoreButton v-if="hasMoreMemorandumOfAgreements" @show-more="showMoreMemorandumOfAgreements" />
         <div v-if="filteredMemorandumOfAgreements.length === 0" class="text-center py-12">
           <DocsIcon class="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
@@ -285,6 +286,8 @@
 <script setup>
 import { canDeleteDocument } from '@/utils/documentPermissions'
 import { ref, computed, watch } from 'vue'
+import { useShowMore } from '@/composables/useShowMore'
+import ShowMoreButton from '@/Components/ShowMoreButton.vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import SearchBar from '@/Components/SearchBar.vue'
@@ -346,6 +349,8 @@ const filteredMemorandumOfAgreements = computed(() => {
 
   return filtered
 })
+
+const { visibleItems: visibleMemorandumOfAgreements, hasMore: hasMoreMemorandumOfAgreements, showMore: showMoreMemorandumOfAgreements } = useShowMore(filteredMemorandumOfAgreements)
 
 const formatDate = (date) => {
   if (!date) return 'N/A'

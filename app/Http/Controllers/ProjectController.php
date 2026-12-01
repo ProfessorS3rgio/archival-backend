@@ -37,7 +37,7 @@ class ProjectController extends Controller
             });
         }
 
-        $projects = $query->latest('created_at')->get();
+        $projects = $query->latest('created_at')->orderByDesc('project_id')->get();
 
         return Inertia::render('Documents/Projects', [
             'projects' => $projects,

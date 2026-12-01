@@ -99,7 +99,7 @@
             <div>
               <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">All Committee Reports</h3>
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Showing {{ filteredReports.length }} of {{ reports.length }} report{{ reports.length !== 1 ? 's' : '' }}
+                Showing {{ visibleReports.length }} of {{ filteredReports.length }} report{{ filteredReports.length !== 1 ? 's' : '' }}
               </p>
             </div>
             <div class="flex min-w-0 flex-col flex-wrap sm:flex-row gap-3 w-full xl:w-auto">
@@ -168,7 +168,7 @@
               </tr>
             </thead>
             <tbody role="rowgroup" class="divide-y divide-gray-200 dark:divide-gray-700">
-              <tr role="row" v-for="report in filteredReports" :key="report.report_id" class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+              <tr role="row" v-for="report in visibleReports" :key="report.report_id" class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                 <td role="cell" data-label="Report No." data-field="identifier" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                   <span v-html="highlightText(report.committee_report_no || 'N/A', searchQuery)"></span>
                 </td>
@@ -235,6 +235,7 @@
             </tbody>
           </table>
         </div>
+        <ShowMoreButton v-if="hasMoreReports" @show-more="showMoreReports" />
         <div v-if="filteredReports.length === 0" class="text-center py-12">
           <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -276,6 +277,8 @@
 <script setup>
 import { canDeleteDocument } from '@/utils/documentPermissions'
 import { ref, computed, watch } from 'vue'
+import { useShowMore } from '@/composables/useShowMore'
+import ShowMoreButton from '@/Components/ShowMoreButton.vue'
 import { Link } from '@inertiajs/vue3'
 import { router, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
@@ -341,6 +344,8 @@ const filteredReports = computed(() => {
 
   return filtered
 })
+
+const { visibleItems: visibleReports, hasMore: hasMoreReports, showMore: showMoreReports } = useShowMore(filteredReports)
 
 const highlightText = (text, query) => {
   if (!query || !text) return text

@@ -41,7 +41,7 @@ class NationalOfficeCommunicationListController extends Controller
             $query->where('year', $request->year);
         }
 
-        $communications = $query->latest('created_at')->get();
+        $communications = $query->latest('created_at')->orderByDesc('national_offices_id')->get();
 
         return Inertia::render('Documents/Offices/NationalOffices', [
             'communications' => $communications,

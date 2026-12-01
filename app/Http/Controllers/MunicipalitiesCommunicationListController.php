@@ -42,7 +42,7 @@ class MunicipalitiesCommunicationListController extends Controller
             $query->where('year', $request->year);
         }
 
-        $communications = $query->latest('created_at')->get();
+        $communications = $query->latest('created_at')->orderByDesc('municipalitites_communication_id')->get();
 
         return Inertia::render('Documents/Offices/MunicipalCommunications', [
             'communications' => $communications,

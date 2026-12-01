@@ -146,7 +146,7 @@
             <div>
               <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ tabText.tableTitle }}</h3>
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Showing {{ filteredOrdinances.length }} of {{ ordinances.length }} ordinance{{ ordinances.length !== 1 ? 's' : '' }}
+                Showing {{ visibleOrdinances.length }} of {{ filteredOrdinances.length }} ordinance{{ filteredOrdinances.length !== 1 ? 's' : '' }}
               </p>
             </div>
             <div class="flex min-w-0 flex-col flex-wrap sm:flex-row gap-3 w-full xl:w-auto">
@@ -236,7 +236,7 @@
             </thead>
             <tbody role="rowgroup" class="divide-y divide-gray-200 dark:divide-gray-700">
               <tr role="row"
-                v-for="ordinance in filteredOrdinances" 
+                v-for="ordinance in visibleOrdinances"
                 :key="ordinance.ordinance_id" 
                 class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
               >
@@ -299,6 +299,7 @@
             </tbody>
           </table>
         </div>
+        <ShowMoreButton v-if="hasMoreOrdinances" @show-more="showMoreOrdinances" />
         <div v-if="filteredOrdinances.length === 0" class="text-center py-12">
           <DocsIcon class="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
@@ -336,6 +337,8 @@
 <script setup>
 import { canDeleteDocument } from '@/utils/documentPermissions'
 import { ref, computed, watch } from 'vue'
+import { useShowMore } from '@/composables/useShowMore'
+import ShowMoreButton from '@/Components/ShowMoreButton.vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import { router } from '@inertiajs/vue3'
@@ -455,6 +458,8 @@ const filteredOrdinances = computed(() => {
 
   return filtered
 })
+
+const { visibleItems: visibleOrdinances, hasMore: hasMoreOrdinances, showMore: showMoreOrdinances } = useShowMore(filteredOrdinances)
 
 const formatDate = (date) => {
   if (!date) return 'N/A'

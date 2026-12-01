@@ -30,7 +30,7 @@ class CommitteeReportController extends Controller
             });
         }
 
-        $reports = $query->orderBy('created_at', 'desc')->get();
+        $reports = $query->orderByDesc('created_at')->orderByDesc('report_id')->get();
 
         // Get unique subjects and years for filters
         $subjects = CommitteeReport::whereNotNull('subject')

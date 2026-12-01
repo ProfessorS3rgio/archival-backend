@@ -18,7 +18,7 @@ class DraftOrdinanceController extends Controller
      */
     public function index()
     {
-        $drafts = DraftOrdinance::with('files')->latest('created_at')->get();
+        $drafts = DraftOrdinance::with('files')->latest('created_at')->orderByDesc('ordinance_draft_id')->get();
 
         $stats = [
             'total' => $drafts->count(),

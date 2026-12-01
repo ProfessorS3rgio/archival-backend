@@ -146,7 +146,7 @@
             <div>
               <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ tabText.tableTitle }}</h3>
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Showing {{ filteredResolutions.length }} of {{ resolutions.length }} resolution{{ resolutions.length !== 1 ? 's' : '' }}
+                Showing {{ visibleResolutions.length }} of {{ filteredResolutions.length }} resolution{{ filteredResolutions.length !== 1 ? 's' : '' }}
               </p>
             </div>
             <div class="flex min-w-0 flex-col flex-wrap sm:flex-row gap-3 w-full xl:w-auto">
@@ -235,7 +235,7 @@
               </tr>
             </thead>
             <tbody role="rowgroup" class="divide-y divide-gray-200 dark:divide-gray-700">
-              <tr role="row" v-for="resolution in filteredResolutions" :key="resolution.resolution_id" class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+              <tr role="row" v-for="resolution in visibleResolutions" :key="resolution.resolution_id" class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                 <td role="cell" data-label="Resolution No." data-field="identifier" class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                   <span v-html="highlightText(resolution.resolution_no, searchQuery)"></span>
                 </td>
@@ -300,6 +300,7 @@
             </tbody>
           </table>
         </div>
+        <ShowMoreButton v-if="hasMoreResolutions" @show-more="showMoreResolutions" />
         <div v-if="filteredResolutions.length === 0" class="text-center py-12">
           <DocsIcon class="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
@@ -337,6 +338,7 @@
 <script setup>
 import { canDeleteDocument } from '@/utils/documentPermissions'
 import { ref, computed, watch } from 'vue'
+import ShowMoreButton from '@/Components/ShowMoreButton.vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import { router } from '@inertiajs/vue3'
@@ -366,6 +368,7 @@ const isSearching = ref(false)
 const selectedAuthor = ref('')
 const selectedSubject = ref('')
 const selectedYear = ref('')
+const visibleResolutionCount = ref(30)
 
 // Current tab type based on URL
 const currentTab = computed(() => {
@@ -460,6 +463,25 @@ const filteredResolutions = computed(() => {
 
   return filtered
 })
+
+const visibleResolutions = computed(() =>
+  filteredResolutions.value.slice(0, visibleResolutionCount.value)
+)
+const hasMoreResolutions = computed(() => visibleResolutions.value.length < filteredResolutions.value.length)
+
+const showMoreResolutions = () => {
+  visibleResolutionCount.value = Math.min(
+    visibleResolutionCount.value + 30,
+    filteredResolutions.value.length
+  )
+}
+
+watch(
+  [searchQuery, selectedAuthor, selectedSubject, selectedYear, () => props.resolutions],
+  () => {
+    visibleResolutionCount.value = 30
+  }
+)
 
 const highlightText = (text, query) => {
   if (!query || !text) return text

@@ -109,7 +109,7 @@
             <div>
               <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">All Boundary Disputes</h3>
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Showing {{ filteredProjects.length }} of {{ projects.length }} boundary dispute{{ projects.length !== 1 ? 's' : '' }}
+                Showing {{ visibleProjects.length }} of {{ filteredProjects.length }} boundary dispute{{ filteredProjects.length !== 1 ? 's' : '' }}
               </p>
             </div>
             <div class="flex min-w-0 flex-col flex-wrap sm:flex-row gap-3 w-full xl:w-auto">
@@ -207,7 +207,7 @@
             </thead>
             <tbody role="rowgroup" class="divide-y divide-gray-200 dark:divide-gray-700">
               <tr role="row"
-                v-for="project in filteredProjects"
+                v-for="project in visibleProjects"
                 :key="project.project_id"
                 class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
               >
@@ -310,6 +310,7 @@
             </tbody>
           </table>
         </div>
+        <ShowMoreButton v-if="hasMoreProjects" @show-more="showMoreProjects" />
         <div v-if="filteredProjects.length === 0" class="text-center py-12">
           <FolderIcon class="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
@@ -347,6 +348,8 @@
 <script setup>
 import { canDeleteDocument } from '@/utils/documentPermissions'
 import { ref, computed, watch } from 'vue'
+import { useShowMore } from '@/composables/useShowMore'
+import ShowMoreButton from '@/Components/ShowMoreButton.vue'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
@@ -429,6 +432,8 @@ const filteredProjects = computed(() => {
 
   return filtered
 })
+
+const { visibleItems: visibleProjects, hasMore: hasMoreProjects, showMore: showMoreProjects } = useShowMore(filteredProjects)
 
 const formatCurrency = (amount) => {
   if (!amount) return 'â‚±0.00'

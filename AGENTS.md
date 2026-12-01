@@ -9,3 +9,10 @@
 - Follow `DEPLOYMENT.md` for deployment commands. Build frontend assets on the
   server; keep dependencies, generated assets, certificates, and runtime data
   outside Git synchronization.
+
+## Spec Kit project context
+
+- Before drafting a feature spec or implementation plan, read
+  `.specify/memory/system-context.md` and the relevant linked source files.
+- Treat that summary as a navigation aid. Verify current behavior in code and
+  the authoritative API/operational docs before relying on it.

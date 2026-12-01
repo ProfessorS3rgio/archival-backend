@@ -30,7 +30,7 @@ class ProvincialOfficeController extends Controller
             });
         }
 
-        $provincialOffices = $query->latest('created_at')->get();
+        $provincialOffices = $query->latest('created_at')->orderByDesc('provincial_offices_list_id')->get();
 
         return Inertia::render('Documents/Offices/ProvincialOffices', [
             'provincialOffices' => $provincialOffices,

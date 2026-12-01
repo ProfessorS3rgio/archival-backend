@@ -31,7 +31,7 @@ class AccomplishmentController extends Controller
             });
         }
 
-        $accomplishments = $query->latest('created_at')->get();
+        $accomplishments = $query->latest('created_at')->orderByDesc('accomplish_id')->get();
 
         return Inertia::render('Documents/Accomplishments', [
             'accomplishments' => $accomplishments,

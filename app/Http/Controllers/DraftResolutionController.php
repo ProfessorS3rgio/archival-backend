@@ -17,7 +17,7 @@ class DraftResolutionController extends Controller
      */
     public function index()
     {
-        $drafts = DraftResolution::with('files')->latest('created_at')->get();
+        $drafts = DraftResolution::with('files')->latest('created_at')->orderByDesc('resolution_draft_id')->get();
 
         $stats = [
             'total' => $drafts->count(),
