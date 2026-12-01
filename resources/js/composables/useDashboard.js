@@ -63,7 +63,9 @@ export function useDashboard(props) {
       'users': 'User',
       'settings': 'Setting',
       'accomplish_lists': 'Administrative Case',
-      'project_lists': 'Boundary Dispute'
+      'project_lists': 'Boundary Dispute',
+      'administrative_cases': 'Administrative Case',
+      'boundary_disputes': 'Boundary Dispute'
     }
     
     return labels[modelType] || modelType.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())

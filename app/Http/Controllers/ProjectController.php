@@ -39,7 +39,7 @@ class ProjectController extends Controller
 
         $projects = $query->latest('created_at')->orderByDesc('project_id')->get();
 
-        return Inertia::render('Documents/Projects', [
+        return Inertia::render('Documents/BoundaryDisputes', [
             'projects' => $projects,
             'stats' => [
                 'total' => Project::count(),
@@ -80,7 +80,7 @@ class ProjectController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Forms/ProjectForm');
+        return Inertia::render('Forms/BoundaryDisputeForm');
     }
 
     /**
@@ -149,7 +149,7 @@ class ProjectController extends Controller
         // Log the view
         LoggingService::logView($project, "Viewed boundary dispute: {$project->project_name}");
 
-        return Inertia::render('Show/ProjectShow', [
+        return Inertia::render('Show/BoundaryDisputeShow', [
             'project' => $project->load(['addedBy']),
         ]);
     }
@@ -166,7 +166,7 @@ class ProjectController extends Controller
             ['filename' => $project->file_url]
         );
 
-        return Inertia::render('Forms/ProjectForm', [
+        return Inertia::render('Forms/BoundaryDisputeForm', [
             'project' => $project,
             'isEditing' => true,
         ]);

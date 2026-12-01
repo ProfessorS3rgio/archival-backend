@@ -59,6 +59,7 @@
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Subject</label>
           <p class="mt-1 text-sm text-gray-900 dark:text-white">{{ ordinance.subject || 'N/A' }}</p>
         </div>
+        <DocumentVisibilityStatus :is-visible="ordinance.is_visible" />
       </div>
     </div>
 
@@ -125,6 +126,7 @@
 </template>
 
 <script setup>
+import DocumentVisibilityStatus from '@/Components/DocumentVisibilityStatus.vue'
 import { Link } from '@inertiajs/vue3'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'

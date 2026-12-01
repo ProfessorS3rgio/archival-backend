@@ -77,6 +77,8 @@ const getRecordDisplay = (log) => {
     'committee_reports': 'Committee Report',
     'accomplish_lists': 'Administrative Case',
     'project_lists': 'Boundary Dispute',
+    'administrative_cases': 'Administrative Case',
+    'boundary_disputes': 'Boundary Dispute',
     'national_offices_list': 'National Office Communication',
     'provincial_offices_list': 'Provincial Office',
     'users': 'User',

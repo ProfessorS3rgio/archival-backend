@@ -33,7 +33,7 @@ class AccomplishmentController extends Controller
 
         $accomplishments = $query->latest('created_at')->orderByDesc('accomplish_id')->get();
 
-        return Inertia::render('Documents/Accomplishments', [
+        return Inertia::render('Documents/AdministrativeCases', [
             'accomplishments' => $accomplishments,
             'stats' => [
                 'total' => Accomplishment::count(),
@@ -63,7 +63,7 @@ class AccomplishmentController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Forms/AccomplishmentForm');
+        return Inertia::render('Forms/AdministrativeCaseForm');
     }
 
     /**
@@ -123,7 +123,7 @@ class AccomplishmentController extends Controller
         // Log the view
         LoggingService::logView($accomplishment, "Viewed administrative case: {$accomplishment->title}");
 
-        return Inertia::render('Show/AccomplishmentShow', [
+        return Inertia::render('Show/AdministrativeCaseShow', [
             'accomplishment' => $accomplishment->load(['uploader']),
         ]);
     }
@@ -140,7 +140,7 @@ class AccomplishmentController extends Controller
             ['filename' => $accomplishment->file_url]
         );
 
-        return Inertia::render('Forms/AccomplishmentForm', [
+        return Inertia::render('Forms/AdministrativeCaseForm', [
             'accomplishment' => $accomplishment,
             'isEditing' => true,
         ]);

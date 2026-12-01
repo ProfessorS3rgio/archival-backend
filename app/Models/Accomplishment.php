@@ -10,7 +10,7 @@ class Accomplishment extends Model
 {
     use HasFactory;
 
-    protected $table = 'accomplish_lists';
+    protected $table = 'administrative_cases';
     protected $primaryKey = 'accomplish_id';
     protected $fillable = [
         'uploaded_by',

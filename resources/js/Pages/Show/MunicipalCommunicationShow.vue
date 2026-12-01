@@ -43,17 +43,7 @@
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Date Received</label>
             <p class="mt-1 text-sm text-gray-900 dark:text-white">{{ formatDate(municipalCommunication.date_received) }}</p>
           </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-            <span :class="[
-              'inline-flex px-2 py-1 text-xs font-semibold rounded-full',
-              municipalCommunication.is_visible
-                ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
-                : 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
-            ]">
-              {{ municipalCommunication.is_visible ? 'Visible' : 'Hidden' }}
-            </span>
-          </div>
+          <DocumentVisibilityStatus :is-visible="municipalCommunication.is_visible" />
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Added By</label>
             <p class="mt-1 text-sm text-gray-900 dark:text-white">{{ municipalCommunication.adder?.username || 'N/A' }}</p>
@@ -141,6 +131,7 @@
 </template>
 
 <script setup>
+import DocumentVisibilityStatus from '@/Components/DocumentVisibilityStatus.vue'
 import { Link } from '@inertiajs/vue3'
 import FloatingFooter from '@/Components/FloatingFooter.vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'

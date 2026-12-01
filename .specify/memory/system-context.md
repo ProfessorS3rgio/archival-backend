@@ -5,7 +5,7 @@
 
 ## Product and users
 
-The application manages a searchable digital archive of provincial legislative and administrative records. It also supplies read-only archive data to an external Sangguniang Panlalawigan website. The archive contains resolutions, ordinances, drafts, municipal and government-office communications, projects, accomplishments, memorandums of agreement, committee reports, and related Sangguniang Panlalawigan terms, officials, and profile pictures.
+The application manages a searchable digital archive of provincial legislative and administrative records. It also supplies read-only archive data to an external Sangguniang Panlalawigan website. The archive contains the document families listed below, plus related Sangguniang Panlalawigan terms, officials, and profile pictures. Keep this roster current when a document family or category is added or renamed; check the complete roster when changing shared document behavior so categories are not accidentally omitted.
 
 The main web application is authenticated. `admin` users have administrative functions. `staff` users can review and download archive records, create records, and manage their own records; staff do not have system-wide administration and can only edit or delete records they created. These rules are enforced across middleware and resource handlers; verify the affected route and model behavior for every change rather than assuming one global policy covers all paths. See `AdminMiddleware`, `RestrictStaffAccess`, `StaffDocumentAccess`, and `DEPLOYMENT.md`.
 
@@ -24,6 +24,26 @@ The main web application is authenticated. `admin` users have administrative fun
 3. **Archive chat/assistant:** archive chat routes and assistant endpoints are in `routes/api.php`; local/public behavior is controlled by middleware and configuration. The assistant is intended to answer from visible, approved records. Read `docs/ARCHIVE_ASSISTANT.md` and its tests before changing sources, access, or exposure.
 
 ## Records, access, and files
+
+### Archive document roster
+
+The authenticated archive UI groups records into Legislation, Offices, and Programs. Several visible categories share one underlying document family and form. In particular, **Programs** is a navigation group, not a separate record type. Use **Administrative Case** and **Boundary Dispute** as the canonical document type names (and their plural forms for collections). Their older implementation identifiers—Accomplishment and Project—remain in model, controller, and route names; do not use those identifiers as the user-facing document type names. The table rename migration changes `accomplish_lists` to `administrative_cases` and `project_lists` to `boundary_disputes` while retaining existing columns and records.
+
+| Navigation group | UI category | Record family / route | Create and edit form | Detail page |
+|---|---|---|---|---|
+| Legislation | Resolutions (overall, provincial, municipal) | Resolution / `resolutions`, `municipal-resolutions` | `ResolutionForm.vue` | `ResolutionShow.vue` |
+| Legislation | Ordinances (overall, provincial, municipal) | Ordinance / `ordinances`, `municipal-ordinances` | `OrdinanceForm.vue` | `OrdinanceShow.vue` |
+| Legislation | Draft Resolutions | Draft Resolution / `draft-resolutions` | `DraftResolutionForm.vue` | `DraftResolutionShow.vue` |
+| Legislation | Draft Ordinances | Draft Ordinance / `draft-ordinances` | `DraftOrdinanceForm.vue` | `DraftOrdinanceShow.vue` |
+| Offices | Municipal Communications | Municipal Communication / `municipal-communications` | `MunicipalCommunicationForm.vue` | `MunicipalCommunicationShow.vue` |
+| Offices | National Office Communications | National Office Communication / `national-office-communications` | `NationalOfficeForm.vue` | `NationalOfficeCommunicationShow.vue` |
+| Offices | Provincial Offices | Provincial Office Communication / `provincial-offices` | `ProvincialOfficeForm.vue` | `ProvincialOfficeShow.vue` |
+| Programs | Administrative Cases | Administrative Case (legacy identifier: Accomplishment) / `accomplishments` | `AdministrativeCaseForm.vue` | `AdministrativeCaseShow.vue` |
+| Programs | Boundary Disputes | Boundary Dispute (legacy identifier: Project) / `projects` | `BoundaryDisputeForm.vue` | `BoundaryDisputeShow.vue` |
+| Programs | MOAs | Memorandum of Agreement / `memorandum-of-agreements` | `MemorandumOfAgreementForm.vue` | `MemorandumOfAgreementShow.vue` |
+| Programs | Committee Reports | Committee Report / `committee-reports` | `CommitteeReportForm.vue` | `CommitteeReportShow.vue` |
+
+For create/edit visibility controls and detail-page visibility status, all eleven form families above use the shared `DocumentVisibilityField.vue` and `DocumentVisibilityStatus.vue` components respectively. Verify this matrix against `resources/js/Components/AppSidebar.vue`, `routes/web.php`, and the form/detail files before changing the archive's supported categories.
 
 - Visibility is part of the archive contract. The public Sangguniang integration must not expose hidden records or draft ordinances/resolutions. Do not infer that all authenticated web users or all API clients share identical access.
 - Staff can read/download all archive records, while ownership checks restrict their edit/delete actions. Administrative operations require admin access. Confirm the exact behavior through the route, middleware, controller/service, and focused tests affected by a proposed change.
@@ -49,6 +69,7 @@ Stored document records can trigger `QueuePdfTextExtraction`, which dispatches `
 | Web and API route surface | `routes/web.php`, `routes/api.php` |
 | Authorization and API client restrictions | `app/Http/Middleware`, `app/Support/StaffDocumentAccess.php`, `app/Providers/AppServiceProvider.php` |
 | Archive data model | `app/Models`, `database/migrations` |
+| Archive category navigation and forms | `resources/js/Components/AppSidebar.vue`, `routes/web.php`, `resources/js/Pages/Forms`, `resources/js/Pages/Show` |
 | External API contract | `API_INTEGRATION.md`, `API_DOCUMENTATION.md`, `app/Http/Controllers/Api` |
 | File storage and PDF processing | `app/Http/Controllers/FileController.php`, `app/Services`, `app/Jobs`, `app/Observers` |
 | Archive assistant | `docs/ARCHIVE_ASSISTANT.md`, `app/Services/ArchiveAssistant.php`, `app/Http/Controllers/Api/ArchiveChatController.php` |

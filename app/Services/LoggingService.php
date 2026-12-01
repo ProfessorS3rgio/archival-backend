@@ -248,6 +248,8 @@ class LoggingService
             'committee_reports' => \App\Models\CommitteeReport::class,
             'accomplish_lists' => \App\Models\Accomplishment::class,
             'project_lists' => \App\Models\Project::class,
+            'administrative_cases' => \App\Models\Accomplishment::class,
+            'boundary_disputes' => \App\Models\Project::class,
             'national_offices_list' => \App\Models\NationalOffice::class,
             'provincial_offices_list' => \App\Models\ProvincialOffice::class,
             'users' => \App\Models\User::class,

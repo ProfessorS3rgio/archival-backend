@@ -255,7 +255,7 @@ Table ordinance_draft_files {
   }
 }
 
-Table accomplish_lists {
+Table administrative_cases {
   Note: 'Administrative Cases'
   accomplish_id "bigint unsigned" [pk, increment, not null]
   uploaded_by "bigint unsigned" [not null]
@@ -283,7 +283,7 @@ Table accomplish_lists {
   }
 }
 
-Table project_lists {
+Table boundary_disputes {
   Note: 'Boundary Disputes; parties identify municipalities or barangays'
   project_id "bigint unsigned" [pk, increment, not null]
   added_by "bigint unsigned" [not null]
@@ -543,10 +543,10 @@ Ref: resolution_draft_files.uploaded_by > users.id [delete: set null]
 Ref: ordinance_draft.added_by > users.id [delete: cascade]
 Ref: ordinance_draft_files.ordinance_draft_id > ordinance_draft.ordinance_draft_id [delete: cascade]
 Ref: ordinance_draft_files.uploaded_by > users.id [delete: set null]
-Ref: accomplish_lists.uploaded_by > users.id [delete: cascade]
-Ref: accomplish_lists.last_modified_by > users.id [delete: set null]
-Ref: project_lists.added_by > users.id [delete: cascade]
-Ref: project_lists.last_modified_by > users.id [delete: set null]
+Ref: administrative_cases.uploaded_by > users.id [delete: cascade]
+Ref: administrative_cases.last_modified_by > users.id [delete: set null]
+Ref: boundary_disputes.added_by > users.id [delete: cascade]
+Ref: boundary_disputes.last_modified_by > users.id [delete: set null]
 Ref: committee_categories.added_by > users.id [delete: cascade]
 Ref: committee_reports.added_by > users.id [delete: cascade]
 Ref: committee_reports.last_modified_by > users.id [delete: set null]

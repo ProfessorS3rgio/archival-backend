@@ -10,7 +10,7 @@ class Project extends Model
 {
     use HasFactory;
 
-    protected $table = 'project_lists';
+    protected $table = 'boundary_disputes';
     protected $primaryKey = 'project_id';
     protected $fillable = [
         'added_by',
